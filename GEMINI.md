@@ -30,8 +30,12 @@ updated_at: 2026-12-30
 | `docs/` | Canonical parent specifications (`BRD.md`, `ADR-000-system-architecture.md`) and architecture docs. |
 | `tasks/` | *(Per-story SDD)* Isolated story folders (`tasks/s<epic>-<feature>-<story>-<slug>/{BRD,ADR,PRD}.md`, `code_review/`). |
 | `ROADMAP.md` / `BACKLOG.md` | Agile planning hierarchy (Epics/Features in `ROADMAP.md`, actionable Stories in `BACKLOG.md`). |
-| `media/` | Reference Kallax shelf photos (`kallax_on_wall/`, `kallax_by_bed/`) and Lydia avatar (`bibliothekarin.jpg`). |
+| `media/public/` | Committed public assets (e.g., Lydia avatar `bibliothekarin.jpg`). |
+| `media/private/` | Gitignored raw Kallax shelf photos (`kallax_on_wall/`, `kallax_by_bed/`) — stored privately, never committed to Git. |
 | `poc/` | Archived Kaggle 5-Day GenAI Course PoC notebook ([minecraft-bibliothekarin.ipynb](poc/minecraft-bibliothekarin.ipynb)) — read-only reference. |
+| `cloud_functions/` | *(Planned)* Gen 2 Cloud Functions (`entry_point = "main"`, isolated `pyproject.toml` + `.python-version` per function). |
+| `cloud_run/` | *(Planned)* Stateless Cloud Run microservices (isolated `pyproject.toml` + `.python-version` + Dockerfile per service). |
+| `python_packages/` | *(Planned)* Shared pinned Python packages. |
 | `terraform/` | *(Planned)* GCP Infrastructure as Code (`~> 7.0`, GCS remote state, WIF CI/CD). |
 | `.github/workflows/` | *(Planned)* CI/CD pipelines (Ruff, Mypy, Pytest, security baseline, Terraform via WIF). |
 

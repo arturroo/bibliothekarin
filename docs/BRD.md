@@ -38,7 +38,7 @@ Deliver the system with production-grade Google Cloud Data, ML, Agentic AI, Zero
 ## 3. Physical Domain Model: The Kallax Wall Library
 
 ### Current Wall Matrix (as of 2026-12-29)
-Three IKEA Kallax units mounted on the wall, with cubes color-coded by book spine color (see reference photos in [media/kallax_on_wall/](../media/kallax_on_wall/)):
+Three IKEA Kallax units mounted on the wall, with cubes color-coded by book spine color (see local reference photos in `media/private/kallax_on_wall/`, gitignored):
 
 ```text
 Top 2x2 (Unit 1):               Side 2x3 (Unit 3):
@@ -57,7 +57,7 @@ Bottom 2x4 (Unit 2):            Side 2x3 (Unit 3):
   - `241`, `242`, `331`, `332`/`333`: Fabric toy boxes (skipped).
 - **Active Book Cubes (12 cubes total):** `121`, `122`, `211`, `212`, `221`, `222`, `231`, `232`, `311`, `312`, `321`, `322` (~18–25 books per cube, ~220–260 books total).
 - **Out of Scope for MVP:**
-  - Bedside 1×2 Kallax ([media/kallax_by_bed/](../media/kallax_by_bed/)) containing Maja's current rotation and rented local library (*Winlib*) books. Only owned books on the wall Kallax are indexed in MVP.
+  - Bedside 1×2 Kallax (`media/private/kallax_by_bed/`, gitignored) containing Maja's current rotation and rented local library (*Winlib*) books. Only owned books on the wall Kallax are indexed in MVP.
 
 ### Shelf Volatility Constraint
 The size, shape, and cube assignment of the Kallax wall changes **1–2 times per year** (Easter and/or Christmas cleaning). Therefore, the physical shelf matrix (unit definitions, cube coordinates, active/excluded flags, dominant spine colors) MUST be **data-driven and decoupled** from application code and book metadata.
@@ -92,7 +92,7 @@ The size, shape, and cube assignment of the Kallax wall changes **1–2 times pe
 
 ### FR-4: Sustainable Catalog Ingestion & Lifecycle Management
 - **Batch Cube-Photo Ingestion (Initial Load & Seasonal Cleanings):**
-  - Parent uploads one photo per active Kallax cube (tagged with cube coordinate), using existing high-resolution phone photos (as in [media/kallax_on_wall/](../media/kallax_on_wall/)).
+  - Parent uploads one photo per active Kallax cube (tagged with cube coordinate), using existing high-resolution phone photos (as in `media/private/kallax_on_wall/`).
   - Multimodal AI extracts visible books (title, author, language, spine color, relative left-to-right order) and enriches each book with bilingual (DE/PL) semantic descriptions, age suitability, and thematic tags.
   - Parent can quickly review, correct edge cases (e.g., unreadable thin spines), and approve/publish updates.
 - **Ad-Hoc Single-Book Maintenance (Quarterly Purchases / Sales):**
@@ -139,7 +139,7 @@ The size, shape, and cube assignment of the Kallax wall changes **1–2 times pe
 ## 7. Data Inputs & External Integrations (Abstracted)
 
 ### Data Inputs
-- **Kallax Cube Photos:** High-resolution JPEG images per active cube (reference samples in [media/kallax_on_wall/](../media/kallax_on_wall/)).
+- **Kallax Cube Photos:** High-resolution JPEG images per active cube (local reference samples in `media/private/kallax_on_wall/`, gitignored).
 - **Kallax Layout Configuration:** Structured configuration defining units, coordinates, active/excluded cubes, and dominant cube colors.
 - **Spoken Audio Queries:** Short German/Polish voice utterances captured via the Minecraft Bookshelf voice block during an active session.
 

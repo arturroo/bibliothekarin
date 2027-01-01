@@ -45,7 +45,7 @@ Parent architecture: [docs/ADR-000-system-architecture.md](docs/ADR-000-system-a
 ### Feature 2.2: Batch Cube-Photo Vision Extraction & Enrichment
 
 5. [ ] **[PRIO 1] Story 2.2.1: Gemini Multimodal Shelf-Photo Spine Extractor Spike (Real Photos)**
-   - **Goal:** Build and benchmark the multimodal extraction pipeline against the actual photos in `media/kallax_on_wall/` (using Vertex AI `gemini-3.8-flash` / `gemini-4-neon` with structured Pydantic output) to extract title, author, language, spine color, left-to-right position, and confidence flags for unreadable thin spines.
+   - **Goal:** Build and benchmark the multimodal extraction pipeline against the actual photos in `media/private/kallax_on_wall/` (using Vertex AI `gemini-3.8-flash` / `gemini-4-neon` with structured Pydantic output) to extract title, author, language, spine color, left-to-right position, and confidence flags for unreadable thin spines.
    - **Deliverables:** Extraction CLI + accuracy report on all 12 real Kallax cube photos (~220–260 books).
 
 6. [ ] **[PRIO 2] Story 2.2.2: Bilingual Thematic Enrichment, Parent Review Diff & Firestore Upsert Pipeline**

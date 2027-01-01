@@ -67,3 +67,6 @@ desktop.ini
 run_notes.txt
 scratch/
 workspace/
+
+# Private bedroom / shelf photos (stored in private GCS, never committed to Git)
+media/private/

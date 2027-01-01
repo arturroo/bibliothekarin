@@ -2,7 +2,7 @@
 
 Voice-activated, AI-powered home library discovery system built for Maja (age 9, designed for age-10 curiosity) to discover and locate books on her wall-mounted IKEA Kallax bookshelves using natural German voice interaction and Minecraft-style coordinates.
 
-> **Status:** Foundation & Architecture Baseline (Story 1.1.1). License: **TBD** (pending final selection).
+> **Status:** Foundation & Architecture Baseline (Story 1.1.1). License: **[Apache-2.0](LICENSE)**.
 
 ## Key Goals
 
@@ -20,7 +20,18 @@ Voice-activated, AI-powered home library discovery system built for Maja (age 9,
 - [docs/gemini-live-api-models-20270101.md](docs/gemini-live-api-models-20270101.md) — Gemini Live API model evaluation snapshot.
 - [poc/minecraft-bibliothekarin.ipynb](poc/minecraft-bibliothekarin.ipynb) — Archived Kaggle 5-Day GenAI Course proof-of-concept notebook (read-only reference).
 
-> **Note on `media/`:** Raw local shelf photos under `media/` are intentionally left uncommitted pending storage decision (Git vs. private GCS bucket).
+> **Note on `media/`:** Public avatar assets live in [media/public/](media/public/) (`bibliothekarin.jpg`). Raw local shelf photos under `media/private/` are gitignored and kept strictly private (local / private GCS bucket).
+
+## Planned Directory Structure
+
+Mirroring our standard GCP monorepo layout (`floralkaleidoskop` / `af-aidevs`), root `pyproject.toml` holds shared dev/CI tooling while each deployable microservice owns its own isolated `pyproject.toml` and `.python-version`:
+
+- `cloud_functions/` *(planned)* — Gen 2 Cloud Functions (`entry_point = "main"`)
+- `cloud_run/` *(planned)* — Stateless Cloud Run microservices (e.g., `cr-lydia-agent`)
+- `python_packages/` *(planned)* — Shared pinned libraries
+- `terraform/` *(planned)* — Declarative GCP IaC (`~> 7.0`, GCS remote state, WIF CI/CD)
+- `media/public/` — Committed public assets (`bibliothekarin.jpg`)
+- `media/private/` — Gitignored local bedroom/shelf reference photos
 
 ## Local Development Setup
 

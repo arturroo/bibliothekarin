@@ -26,7 +26,7 @@ Granular stories live in [BACKLOG.md](BACKLOG.md). Parent architecture lives in 
 
 ### Epic 2: Kallax Data Model & Multimodal Shelf-Photo Ingestion
 - **Theme:** Data & ML Engineering
-- **Goal:** Turn the 12 existing high-resolution Kallax cube photos ([media/kallax_on_wall/](media/kallax_on_wall/)) into a verified, bilingual (DE/PL) Firestore book catalog with spine colors, coordinates, and semantic themes — reusable in <= 20 minutes after Kasia's Easter & Christmas cleanings.
+- **Goal:** Turn the 12 existing high-resolution Kallax cube photos (`media/private/kallax_on_wall/`, gitignored) into a verified, bilingual (DE/PL) Firestore book catalog with spine colors, coordinates, and semantic themes — reusable in <= 20 minutes after Kasia's Easter & Christmas cleanings.
 - **Key Features:**
   - Feature 2.1: Decoupled Kallax Wall Matrix & Book Catalog Schema (Firestore + Pydantic)
   - Feature 2.2: Batch Cube-Photo Vision Extraction, Bilingual Enrichment & Parent Review CLI
