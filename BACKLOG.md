@@ -3,7 +3,7 @@ author: Artur Fejklowicz
 copyright: "Copyright (c) 2026 Artur Fejklowicz"
 license: Apache-2.0
 created_at: 2026-12-30
-updated_at: 2027-01-01
+updated_at: 2027-01-02
 ---
 
 # Backlog — Minecraft Bibliothekarin ("Lydia")
@@ -18,12 +18,12 @@ Parent architecture: [docs/ADR-000-system-architecture.md](docs/ADR-000-system-a
 
 ### Feature 1.1: GCP Project Bootstrap, GCS Remote State & GitHub Actions WIF Pipeline
 
-1. [ ] **[PRIO 1] Story 1.1.1: Git Clean-Slate Commit, `.gitignore`, Python `3.13.18` Baseline & Pre-Commit Quality Gates**
+1. [✓] **[PRIO 1] Story 1.1.1: Git Clean-Slate Commit, `.gitignore`, Python `3.13.18` Baseline & Pre-Commit Quality Gates** *(created_at: `2026-12-30`, completed_at: `2027-01-02`)*
    - **Goal:** Commit the removal of legacy 10xdevs/Astro files, establish `.gitignore`, `.python-version` (`3.13.18`), root `pyproject.toml` (`uv`), and baseline GitHub Actions PR workflow (Ruff, Mypy, Pytest, Gitleaks, Bandit, Semgrep, Trivy).
-   - **Deliverables:** Clean `master` baseline, working PR CI pipeline, zero static credentials.
+   - **Deliverables:** Clean `master` baseline, working PR CI pipeline, zero static credentials, Apache-2.0 `LICENSE`, `media/public/` & gitignored `media/private/`.
 
 2. [ ] **[PRIO 1] Story 1.1.2: Terraform `~> 7.0` Bootstrap, GCS Remote State & GitHub Actions WIF Authentication**
-   - **Goal:** Configure `terraform/` (`backend.tf`, `main.tf`, `variables.tf`, `outputs.tf`) targeting `af-bibliothekarin` (or chosen GCP project), wire **Workload Identity Federation (WIF)** from this GitHub repo to the central Terraform SA / project deployer SA, and run automated `terraform plan` on PRs and `terraform apply` on merge — completely eliminating WSL JSON keys.
+   - **Goal:** Configure `terraform/` (`backend.tf`, `main.tf`, `variables.tf`, `outputs.tf`) targeting **`bibliothekarin` (`272209271457`)**, wire **Workload Identity Federation (WIF)** from this GitHub repo to the central Terraform SA / project deployer SA, and run automated `terraform plan` on PRs and `terraform apply` on merge — completely eliminating WSL JSON keys.
    - **Deliverables:** Green GHA Terraform WIF run, enabled core GCP APIs (Vertex AI, Cloud Run, Firestore, BigQuery, Secret Manager, Artifact Registry), zero SA JSON keys.
 
 ### Feature 1.2: Financial Circuit Breakers & Observability Baseline
