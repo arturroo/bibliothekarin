@@ -1,94 +1,62 @@
-# 10x Astro Starter
+# Minecraft Bibliothekarin ("Lydia")
 
-A modern, opinionated starter template for building fast, accessible, and AI-friendly web applications.
+Voice-activated, AI-powered home library discovery system built for Maja (age 9, designed for age-10 curiosity) to discover and locate books on her wall-mounted IKEA Kallax bookshelves using natural German voice interaction and Minecraft-style coordinates.
 
-## Tech Stack
+> **Status:** Foundation & Architecture Baseline (Story 1.1.1). License: **[Apache-2.0](LICENSE)**.
 
-- [Astro](https://astro.build/) v5.5.5 - Modern web framework for building fast, content-focused websites
-- [React](https://react.dev/) v19.0.0 - UI library for building interactive components
-- [TypeScript](https://www.typescriptlang.org/) v5 - Type-safe JavaScript
-- [Tailwind CSS](https://tailwindcss.com/) v4.0.17 - Utility-first CSS framework
+## Key Goals
 
-## Prerequisites
+- **Effortless, Privacy-First Discovery:** Screenless bedroom device with microphone **OFF by default**, triggered via Google Home (`"Hey Google, schalte Lydia ein"`) or a physical Emerald button.
+- **Cross-Lingual Recommendations:** Finds books across German, Polish, and English titles on the wall Kallax and replies in natural, age-10 German with Top 3 matches, spine colors, and Minecraft coordinates.
+- **Reference Cloud Engineering:** Built with pinned Python `3.13.18` (`uv`), Vertex AI Gemini Live API, Firestore, BigQuery, Zero-Trust Terraform (`~> 7.0`), and GitHub Actions with Workload Identity Federation (WIF).
 
-- Node.js v22.14.0 (as specified in `.nvmrc`)
-- npm (comes with Node.js)
+## Repository Documentation
 
-## Getting Started
+- [GEMINI.md](GEMINI.md) — Engineering standards, SDD workflow, and repository map.
+- [ROADMAP.md](ROADMAP.md) — Agile Epics and Features (`Now`, `Next`, `Later`).
+- [BACKLOG.md](BACKLOG.md) — Ordered, story-level implementation backlog.
+- [docs/BRD.md](docs/BRD.md) — Business Requirements Document (MVP scope, Kallax matrix, KPIs).
+- [docs/ADR-000-system-architecture.md](docs/ADR-000-system-architecture.md) — Parent System Architecture Decision Record.
+- [docs/gemini-live-api-models-20270101.md](docs/gemini-live-api-models-20270101.md) — Gemini Live API model evaluation snapshot.
+- [poc/minecraft-bibliothekarin.ipynb](poc/minecraft-bibliothekarin.ipynb) — Archived Kaggle 5-Day GenAI Course proof-of-concept notebook (read-only reference).
 
-1. Clone the repository:
+> **Note on `media/`:** Public avatar assets live in [media/public/](media/public/) (`bibliothekarin.jpg`). Raw local shelf photos under `media/private/` are gitignored and kept strictly private (local / private GCS bucket).
 
-```bash
-git clone https://github.com/przeprogramowani/10x-astro-starter.git
-cd 10x-astro-starter
+## Planned Directory Structure
+
+Mirroring our standard GCP monorepo layout (`floralkaleidoskop` / `af-aidevs`), root `pyproject.toml` holds shared dev/CI tooling while each deployable microservice owns its own isolated `pyproject.toml` and `.python-version`:
+
+- `cloud_functions/` *(planned)* — Gen 2 Cloud Functions (`entry_point = "main"`)
+- `cloud_run/` *(planned)* — Stateless Cloud Run microservices (e.g., `cr-lydia-agent`)
+- `python_packages/` *(planned)* — Shared pinned libraries
+- `terraform/` *(planned)* — Declarative GCP IaC (`~> 7.0`, GCS remote state, WIF CI/CD)
+- `media/public/` — Committed public assets (`bibliothekarin.jpg`)
+- `media/private/` — Gitignored local bedroom/shelf reference photos
+
+## Local Development Setup
+
+Prerequisites: [uv](https://docs.astral.sh/uv/) (`>= 0.14.0` for `cpython-3.13.18` download support).
+
+```powershell
+uv python install 3.13.18
+uv sync --dev
+Copy-Item .env.example .env
 ```
 
-2. Install dependencies:
+### Quality Gates
 
-```bash
-npm install
+```powershell
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy . --ignore-missing-imports --exclude .venv
+uv run pytest -v
 ```
 
-3. Run the development server:
+## CI & Security Baseline
 
-```bash
-npm run dev
-```
+Every pull request runs [.github/workflows/ci-quality-and-security.yml](.github/workflows/ci-quality-and-security.yml) with `permissions: contents: read`:
 
-4. Build for production:
-
-```bash
-npm run build
-```
-
-## Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build
-- `npm run lint` - Run ESLint
-- `npm run lint:fix` - Fix ESLint issues
-
-## Project Structure
-
-```md
-.
-├── src/
-│   ├── layouts/    # Astro layouts
-│   ├── pages/      # Astro pages
-│   │   └── api/    # API endpoints
-│   ├── components/ # UI components (Astro & React)
-│   └── assets/     # Static assets
-├── public/         # Public assets
-```
-
-## AI Development Support
-
-This project is configured with AI development tools to enhance the development experience, providing guidelines for:
-
-- Project structure
-- Coding practices
-- Frontend development
-- Styling with Tailwind
-- Accessibility best practices
-- Astro and React guidelines
-
-### Cursor IDE
-
-The project includes AI rules in `.cursor/rules/` directory that help Cursor IDE understand the project structure and provide better code suggestions.
-
-### GitHub Copilot
-
-AI instructions for GitHub Copilot are available in `.github/copilot-instructions.md`
-
-### Windsurf
-
-The `.windsurfrules` file contains AI configuration for Windsurf.
-
-## Contributing
-
-Please follow the AI guidelines and coding practices defined in the AI configuration files when contributing to this project.
-
-## License
-
-MIT
+- Ruff lint & format check, Mypy type check, and Pytest
+- `pip-audit` dependency vulnerability scan (automatically activates once runtime dependencies are added)
+- Bandit Python SAST and Semgrep (`.semgrep.yml` + `p/python`)
+- Gitleaks secret scan (`.gitleaks.toml`) and Trivy filesystem/IaC scan
