@@ -1,0 +1,28 @@
+rules:
+  - id: bibliothekarin-forbid-legacy-gemini-models
+    patterns:
+      - pattern-regex: "gemini-(1\\.[05]|2\\.[05]|3\\.0)"
+    message: "Gemini Standard: Models older than Gemini 3.5 are strictly forbidden. Use gemini-3.5-flash-lite, gemini-3.8-flash, or approved next-gen tracks."
+    languages: [python, javascript, typescript]
+    severity: ERROR
+
+  - id: bibliothekarin-forbid-legacy-thinking-budget
+    pattern: thinking_budget
+    message: "Gemini Standard: Legacy thinking_budget is forbidden. Use thinking_level ('MINIMAL', 'LOW', 'MEDIUM', 'HIGH') in types.ThinkingConfig."
+    languages: [python]
+    severity: ERROR
+
+  - id: bibliothekarin-forbid-wildcard-iam-suffix
+    patterns:
+      - pattern-either:
+          - pattern: $STR.endswith(".iam.gserviceaccount.com")
+          - pattern: $STR.endswith("@developer.gserviceaccount.com")
+    message: "Zero-Trust Security Standard: Wildcard service account suffix checks are forbidden. Explicitly allowlist exact service account email addresses."
+    languages: [python, javascript, typescript]
+    severity: ERROR
+
+  - id: bibliothekarin-python-no-eval
+    pattern: eval(...)
+    message: "Security: Avoid using eval() on dynamic input."
+    languages: [python]
+    severity: WARNING

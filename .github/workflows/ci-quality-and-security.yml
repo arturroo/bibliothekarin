@@ -1,0 +1,149 @@
+name: CI Quality & Security Baseline
+
+on:
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality_and_security:
+    name: Ruff, Mypy, Pytest, SCA, SAST, Gitleaks & Trivy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup uv and Python 3.13.18
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: '3.13.18'
+
+      - name: Sync Dependencies (Frozen Lockfile)
+        run: uv sync --dev --frozen
+
+      - name: Lint with Ruff
+        run: uv run ruff check .
+
+      - name: Format Check with Ruff
+        run: uv run ruff format --check .
+
+      - name: Type Check with Mypy
+        run: uv run mypy . --ignore-missing-imports --exclude .venv
+
+      - name: Run Pytest
+        run: uv run pytest -v
+
+      - name: Audit Python Dependencies (pip-audit)
+        run: |
+          uv run python - <<'EOF'
+          import pathlib
+          import subprocess
+          import sys
+          import tempfile
+          import tomllib
+
+          manifests = sorted(
+              p for p in pathlib.Path(".").rglob("pyproject.toml")
+              if ".venv" not in p.parts
+          )
+          failed: list[str] = []
+          audited = 0
+          for manifest in manifests:
+              data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+              deps = [
+                  d.split(";")[0].strip()
+                  for d in data.get("project", {}).get("dependencies", [])
+                  if "==" in d
+              ]
+              if not deps:
+                  print(f"Skipping {manifest}: no pinned runtime dependencies.")
+                  continue
+              audited += 1
+              with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as tmp:
+                  tmp.write("\n".join(deps) + "\n")
+                  tmp_path = pathlib.Path(tmp.name)
+              try:
+                  res = subprocess.run(
+                      [
+                          "uv",
+                          "run",
+                          "--no-project",
+                          "--with",
+                          "pip-audit",
+                          "pip-audit",
+                          "-r",
+                          str(tmp_path),
+                          "--no-deps",
+                          "--disable-pip",
+                          "--desc=off",
+                      ],
+                      capture_output=True,
+                      text=True,
+                      check=False,
+                  )
+              finally:
+                  tmp_path.unlink(missing_ok=True)
+              print(f"=== {manifest} (rc={res.returncode}) ===")
+              print(res.stdout or res.stderr)
+              if res.returncode != 0:
+                  failed.append(str(manifest))
+
+          if audited == 0:
+              print("No runtime dependencies declared yet; pip-audit check passed.")
+          if failed:
+              print("FAILED:", failed)
+              sys.exit(1)
+          EOF
+
+      - name: Bandit Python SAST
+        run: |
+          TARGETS=$(find . -maxdepth 3 -name "*.py" \
+            -not -path "./.venv/*" \
+            -not -path "./.git/*" \
+            -not -path "./tests/*" \
+            -not -path "./poc/*" \
+            -print)
+          if [ -z "$TARGETS" ]; then
+            echo "No non-test Python source files found yet; skipping Bandit."
+          else
+            uv run --no-project --with bandit \
+              bandit -q -ll -r . \
+              --exclude "./.venv,./.git,./tests,./poc"
+          fi
+
+      - name: Semgrep Security & Project Invariants
+        run: |
+          uv run --no-project --with semgrep \
+            semgrep scan --metrics=off --error \
+            --config .semgrep.yml \
+            --config p/python \
+            --exclude .venv \
+            --exclude poc \
+            .
+
+      - name: Gitleaks Secret Scan (PR Diff / Recent History)
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ -n "${{ github.event.pull_request.base.sha }}" ]; then
+            LOG_OPTS="${{ github.event.pull_request.base.sha }}..HEAD"
+          else
+            LOG_OPTS="-n 10"
+          fi
+          docker run --rm -v "${{ github.workspace }}:/repo" -w /repo \
+            ghcr.io/gitleaks/gitleaks:latest git --config .gitleaks.toml --log-opts="$LOG_OPTS" --redact --log-level warn
+
+      - name: Trivy Filesystem & IaC Misconfiguration Scan
+        if: always()
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/repo" -w /repo \
+            aquasec/trivy:latest fs \
+            --scanners vuln,misconfig,secret \
+            --severity HIGH,CRITICAL \
+            --skip-dirs '**/.venv' \
+            --skip-dirs '**/poc' \
+            --format table .

@@ -1,0 +1,38 @@
+# Ruff configuration for Minecraft Bibliothekarin ("Lydia")
+target-version = "py313"
+line-length = 120
+force-exclude = true
+
+exclude = [
+    ".git",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".venv",
+    "__pycache__",
+    "build",
+    "dist",
+    "poc",
+    "*.egg-info",
+]
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # Pyflakes
+    "I",   # isort (import ordering)
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+]
+
+ignore = [
+    "E501",  # line length handled by formatter
+    "B008",  # allow function calls in argument defaults (FastAPI/Typer patterns)
+    "UP046", # Generic[T] kept compatible with Pydantic generic models
+]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"

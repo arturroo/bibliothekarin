@@ -1,0 +1,12 @@
+title = "Minecraft Bibliothekarin Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist for virtualenvs, caches, lockfiles, and non-secret templates"
+paths = [
+    '''(\.git|\.venv|\.terraform|\.pytest_cache|\.mypy_cache|\.ruff_cache)[/\\]''',
+    '''^\.env\.example$''',
+    '''^uv\.lock$''',
+]
