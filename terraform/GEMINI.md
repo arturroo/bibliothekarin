@@ -1,6 +1,6 @@
 # Terraform (`terraform/`) — Scoped Engineering Conventions
 
-- **Provider & CLI:** Terraform `>= 1.14.0, < 2.0.0` (CI pinned to `1.14.3`), `hashicorp/google ~> 7.0`, ADC / WIF OIDC authentication only (zero `credentials = file(...)` blocks or static SA JSON keys).
+- **Provider & CLI:** Terraform `>= 1.14.0, < 2.0.0` (CI pinned to `1.14.3`), `hashicorp/google ~> 7.0`, ADC / WIF OIDC authentication only (zero `credentials = file(...)` blocks or static SA JSON keys). On Windows (`ARTSPACE9`), run `terraform` via **WSL** from `~/git/arturroo/bibliothekarin` (`wsl bash -lc "cd ~/git/arturroo/bibliothekarin && terraform ..."`), and run `gcloud` directly from PowerShell (`PATH`).
 - **Backend Parameterization:** Keep `backend "gcs" {}` empty in `backend.tf`; inject `-backend-config="bucket=..."` and `-backend-config="prefix=..."` from masked GitHub Secrets at `terraform init`.
 - **Lean Variable Layout:** Keep `variables.tf` strictly to type definitions, descriptions, and validations. Place non-sensitive config in `terraform.tfvars` and domain-split `*.auto.tfvars` (e.g., `firestore.auto.tfvars`, `cloud_run.auto.tfvars`). Never put secrets in `.tfvars`.
 - **Module Output Contract:** Every module under `terraform/modules/*` must expose essential non-sensitive outputs in its own `outputs.tf`. Aggregate them in root `terraform/outputs.tf`; mark sensitive outputs with `sensitive = true` so `terraform-apply` filters them out cleanly.

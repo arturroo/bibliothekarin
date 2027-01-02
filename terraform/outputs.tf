@@ -24,3 +24,30 @@ output "project_number" {
   value       = data.google_project.current.number
   sensitive   = true
 }
+
+output "billing_budget_display_name" {
+  description = "Display name of the monthly GCP billing budget."
+  value       = google_billing_budget.monthly.display_name
+}
+
+output "billing_budget_limit" {
+  description = "Configured monthly billing budget cap with ISO 4217 currency code."
+  value       = "${var.billing_budget_amount_units} ${var.billing_budget_currency}"
+}
+
+output "billing_budget_threshold_count" {
+  description = "Number of alert threshold rules configured on the monthly billing budget."
+  value       = length(var.billing_budget_thresholds)
+}
+
+output "billing_budget_id" {
+  description = "Full resource ID of the monthly GCP billing budget (sensitive because it embeds the billing account ID)."
+  value       = google_billing_budget.monthly.id
+  sensitive   = true
+}
+
+output "billing_notification_channel_name" {
+  description = "Full resource name of the Cloud Monitoring email channel (sensitive because it embeds the project number)."
+  value       = google_monitoring_notification_channel.billing_email.name
+  sensitive   = true
+}
