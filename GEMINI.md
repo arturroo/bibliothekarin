@@ -4,7 +4,7 @@ copyright: "Copyright (c) 2026 Artur Fejklowicz"
 license: Apache-2.0
 version: 0.1.0
 created_at: 2026-12-29
-updated_at: 2026-12-30
+updated_at: 2027-01-02
 ---
 
 # Project: Minecraft Bibliothekarin (`bibliothekarin`)
@@ -28,7 +28,7 @@ updated_at: 2026-12-30
 | Path | Purpose & Key Contents |
 | :--- | :--- |
 | `docs/` | Canonical parent specifications (`BRD.md`, `ADR-000-system-architecture.md`) and architecture docs. |
-| `tasks/` | *(Per-story SDD)* Isolated story folders (`tasks/s<epic>-<feature>-<story>-<slug>/{BRD,ADR,PRD}.md`, `code_review/`). |
+| `specs/` | *(Per-story SDD)* Isolated story folders (`specs/s<epic>-<feature>-<story>-<slug>/{BRD,ADR,PRD}.md`, `reports/`, `scripts/`). |
 | `ROADMAP.md` / `BACKLOG.md` | Agile planning hierarchy (Epics/Features in `ROADMAP.md`, actionable Stories in `BACKLOG.md`). |
 | `media/public/` | Committed public assets (e.g., Lydia avatar `bibliothekarin.jpg`). |
 | `media/private/` | Gitignored raw Kallax shelf photos (`kallax_on_wall/`, `kallax_by_bed/`) — stored privately, never committed to Git. |
@@ -36,8 +36,8 @@ updated_at: 2026-12-30
 | `cloud_functions/` | *(Planned)* Gen 2 Cloud Functions (`entry_point = "main"`, isolated `pyproject.toml` + `.python-version` per function). |
 | `cloud_run/` | *(Planned)* Stateless Cloud Run microservices (isolated `pyproject.toml` + `.python-version` + Dockerfile per service). |
 | `python_packages/` | *(Planned)* Shared pinned Python packages. |
-| `terraform/` | *(Planned)* GCP Infrastructure as Code (`~> 7.0`, GCS remote state, WIF CI/CD). |
-| `.github/workflows/` | *(Planned)* CI/CD pipelines (Ruff, Mypy, Pytest, security baseline, Terraform via WIF). |
+| `terraform/` | GCP Infrastructure as Code (`~> 7.0`, project-local versioned GCS remote state, WIF CI/CD). |
+| `.github/workflows/` | CI/CD pipelines (Ruff, Mypy, Pytest, security baseline, Terraform via WIF). |
 
 ### Key Documents
 
@@ -53,7 +53,7 @@ updated_at: 2026-12-30
 
 ## 3. Specification-Driven Development (SDD) & Double-Goldfish Lifecycle
 
-Every Story in [BACKLOG.md](BACKLOG.md) is executed in its own clean session under `tasks/s<epic>-<feature>-<story>-<slug>/`:
+Every Story in [BACKLOG.md](BACKLOG.md) is executed in its own clean session under `specs/s<epic>-<feature>-<story>-<slug>/`:
 
 1. **Elephant Phase (Spec Only — Zero Code):** Draft Story `BRD.md`, `ADR.md`, and `PRD.md` aligned with [docs/ADR-000-system-architecture.md](docs/ADR-000-system-architecture.md).
 2. **Pre-Implementation Goldfish Gate:** Spawn a fresh, zero-context read-only subagent to audit `PRD.md` purely from disk (exposing unstated assumptions & edge cases before writing code).
@@ -82,10 +82,10 @@ Every Story in [BACKLOG.md](BACKLOG.md) is executed in its own clean session und
 
 ### GCP, Terraform & CI/CD (Zero-Trust)
 - **Naming:** Kebab-case with `af-` global prefix where needed and functional prefixes (`cr-`, `cf-`, `fs-`, `bq-`, `sa-`). Service accounts follow `sa-{resource_short}-{name}` (max 30 chars). Cloud Functions entry point is always `main`.
-- **Terraform (`~> 7.0`):** Remote state in GCS (`af-terraform-state` / central Terraform project). `archive_file` source packaging must include standard exclusions (`[".git", ".venv", "__pycache__", ".pytest_cache", ".zips", "zips", ".gemini", "node_modules", ".DS_Store"]`).
-- **GitHub Actions + Workload Identity Federation (WIF):** All Terraform plans/applies and cloud deployments run via GitHub Actions using **WIF** (OIDC token exchange). Zero static Service Account JSON keys in WSL, local repos, or GitHub Secrets.
+- **Terraform (`~> 7.0`):** Remote state in a dedicated project-local versioned GCS bucket (`EUROPE-WEST6`, UBLA + PAP enforced). Keep `variables.tf` lean (type schemas only) and place non-sensitive config in `terraform.tfvars` / domain-split `*.auto.tfvars` while keeping reusable modules under `terraform/modules/`. Build and push Cloud Run container images in GitHub Actions CI and pass immutable digests to Terraform (never via `local-exec` `gcloud builds submit`). `archive_file` source packaging must include standard exclusions (`[".git", ".venv", "__pycache__", ".pytest_cache", ".zips", "zips", ".gemini", "node_modules", ".DS_Store"]`).
+- **GitHub Actions + Workload Identity Federation (WIF):** All Terraform plans/applies and cloud deployments run via GitHub Actions using **WIF** (short-lived OIDC token exchange) — zero static Service Account JSON keys.
 - **Zero-Trust IAM & Secrets:**
   - Never use wildcard principals or domain-suffix checks; allowlist exact, fully-qualified service account emails.
   - Scope `roles/secretmanager.secretAccessor` strictly per secret via `google_secret_manager_secret_iam_member` — never at project level.
-- **Git Hygiene:** Never commit directly to `main`/`master`; use feature branches and PRs. Stage files explicitly (never blind `git add .`). Use strictly relative markdown links in repository docs (never local absolute paths).
+- **Git Hygiene:** Never commit directly to `main`; use feature branches and PRs. Stage files explicitly (never blind `git add .`). Use strictly relative markdown links in repository docs (never local absolute paths).
 - **Date & Time Formats:** ISO 8601 `yyyy-MM-dd` and `HH:mm:ss` in docs/UI/logs; compact `yyyyMMdd` for technical identifiers/filenames.

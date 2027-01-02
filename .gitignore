@@ -45,6 +45,10 @@ client_secret*.json
 *.tfstate.*
 *.tfvars
 *.tfvars.json
+!terraform/terraform.tfvars
+!terraform/*.auto.tfvars
+*.local.tfvars
+*.local.auto.tfvars
 *.tfplan
 
 # Archives & local packaging artifacts
