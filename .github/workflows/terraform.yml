@@ -209,9 +209,9 @@ jobs:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
 
-      - name: Initialize Remote GCS Backend (Readonly Lockfile, No Lock)
+      - name: Initialize Remote GCS Backend (Readonly Lockfile)
         run: |
-          if ! terraform -chdir=terraform init -input=false -lockfile=readonly -lock=false -no-color \
+          if ! terraform -chdir=terraform init -input=false -lockfile=readonly -no-color \
             -backend-config="bucket=${TF_STATE_BUCKET}" \
             -backend-config="prefix=${TF_STATE_PREFIX}"; then
             echo "::error::Terraform remote backend init failed for apply SA. Verify WIF attribute.repo_ref_env binding matches refs/heads/main:gcp-apply, job_workflow_ref matches terraform.yml, and roles/storage.objectUser is granted on the state bucket."
