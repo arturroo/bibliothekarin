@@ -5,7 +5,7 @@ license: Apache-2.0
 status: Draft
 version: 0.1.0
 created_at: 2026-12-29
-updated_at: 2026-12-29
+updated_at: 2027-01-02
 ---
 
 # Business Requirements Document (BRD) — Minecraft Bibliothekarin ("Lydia")
@@ -120,7 +120,7 @@ The size, shape, and cube assignment of the Kallax wall changes **1–2 times pe
 ### Engineering & Deployment Constraints
 - **Python Runtime:** Pinned `3.13.18` with `uv`, Ruff, Mypy, Pytest.
 - **Infrastructure as Code:** 100% declarative Terraform (`~> 7.0`) with remote GCS state.
-- **CI/CD & Portability:** All Terraform plans/applies and service deployments execute automatically via **GitHub Actions authenticated via Workload Identity Federation (WIF)** — zero local WSL-only JSON service account keys — enabling full remote/cloud development sessions.
+- **CI/CD & Portability:** All Terraform plans/applies and service deployments execute automatically via **GitHub Actions authenticated via Workload Identity Federation (WIF)** — using short-lived OIDC tokens with zero static Service Account JSON keys — enabling full remote/cloud development sessions.
 
 ---
 

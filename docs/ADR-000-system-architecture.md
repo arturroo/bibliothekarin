@@ -5,7 +5,7 @@ license: Apache-2.0
 status: Accepted (Parent Architecture)
 version: 1.0.0
 created_at: 2026-12-30
-updated_at: 2027-01-01
+updated_at: 2027-01-02
 ---
 
 # ADR-000: High-Level System Architecture — Minecraft Bibliothekarin ("Lydia")
@@ -14,7 +14,7 @@ updated_at: 2027-01-01
 
 This is the **Parent Architecture Decision Record** for Minecraft Bibliothekarin ("Lydia"), establishing system boundaries, data ownership, privacy/cost guardrails, and integration contracts across all Epics defined in [ROADMAP.md](../ROADMAP.md) and [BACKLOG.md](../BACKLOG.md).
 
-Granular component decisions (exact Firestore schema, Matter firmware stack, ADK vs. custom Live proxy wiring, Cast receiver protocol, Hue Bridge vs. Home MCP) are intentionally **delegated to Story-level ADRs** (`tasks/s<id>-<slug>/ADR.md`) to prevent monolithic design sprawl and preserve clean context isolation per session.
+Granular component decisions (exact Firestore schema, Matter firmware stack, ADK vs. custom Live proxy wiring, Cast receiver protocol, Hue Bridge vs. Home MCP) are intentionally **delegated to Story-level ADRs** (`specs/s<id>-<slug>/ADR.md`) to prevent monolithic design sprawl and preserve clean context isolation per session.
 
 Requirements baseline: [docs/BRD.md](BRD.md).
 
@@ -107,11 +107,12 @@ Both `gemini-3.8-live` and `gemini-live-1` share identical paid-tier per-token r
 - **Decision:** Provision 100% of GCP resources in the existing **`bibliothekarin`** project (project number `272209271457`) via declarative **Terraform (`~> 7.0`)** backed by GCS remote state, deployed exclusively via **GitHub Actions using Workload Identity Federation (WIF)**.
 - **Technical vs. Persona Decoupling:** Keep `bibliothekarin` permanently as the GCP project/repo/GDG-friendly technical name; configure the spoken librarian persona name, voice ID, and greeting chime dynamically via runtime config (`LIBRARIAN_NAME`) so Maja can choose or rename her anytime with zero infra changes.
 - **Firebase Deferral (Epic 6):** Do **not** attach Firebase (`google_firebase_project`) during Epics 1–4; attach it non-destructively when starting Epic 6 (`lydia.aiflows.ch`) to keep the MVP Zero-Trust attack surface minimal.
-- **Zero Static Keys:** No Service Account JSON key files in WSL, local repos, or GitHub Secrets. All Cloud Run/Function secrets are strictly resource-scoped via `google_secret_manager_secret_iam_member`.
+- **Zero Static Keys:** Zero static Service Account JSON keys anywhere; authenticate CI/CD exclusively via short-lived OIDC tokens (WIF). All Cloud Run/Function secrets are strictly resource-scoped via `google_secret_manager_secret_iam_member`.
+- **Immutable CI Container Builds (No `local-exec`):** Build and push Cloud Run container images in GitHub Actions CI and pass them to Terraform by immutable image digest — never via Terraform `local-exec` (`gcloud builds submit`).
 - **CI Security Baseline:** Every PR runs Ruff, Mypy, Pytest, `pip-audit`, Bandit, Semgrep, Trivy, and Gitleaks (mirroring `floralkaleidoskop` standards).
 
 ### Decision 6: Agile Story SDD + Bookend Double-Goldfish Quality Gate
-- **Decision:** Deliver the system as independent Agile Stories ([BACKLOG.md](../BACKLOG.md)), each executed in its own clean session under `tasks/s<epic>-<feature>-<story>-<slug>/`:
+- **Decision:** Deliver the system as independent Agile Stories ([BACKLOG.md](../BACKLOG.md)), each executed in its own clean session under `specs/s<epic>-<feature>-<story>-<slug>/`:
   1. **Elephant Phase:** Draft Story `BRD.md`, `ADR.md`, and `PRD.md` (zero code written).
   2. **Pre-Implementation Goldfish Gate:** Spawn a fresh, zero-context read-only subagent to audit `PRD.md` solely from disk (catching unstated assumptions & ambiguities before coding).
   3. **Implementation Phase:** Execute `PRD.md` with targeted tests & quality gates.
@@ -123,7 +124,7 @@ Both `gemini-3.8-live` and `gemini-live-1` share identical paid-tier per-token r
 
 | Decision Area | Owner Story | Key Trade-Offs to Resolve |
 | :--- | :--- | :--- |
-| GCP Project, WIF Pool & Central Terraform State Topology | Story 1.1.2 | Target project **locked: `bibliothekarin` (`272209271457`)**; resolve WIF pool/provider bindings and central Terraform state prefix (Firebase deferred to Epic 6) |
+| GCP Project, WIF Pool & Remote State Topology | Story 1.1.2 | Target project **locked: `bibliothekarin` (`272209271457`)**; project-local WIF pool/provider + dedicated project-local versioned GCS state bucket (Firebase deferred to Epic 6) |
 | Kallax Cube Photo Extraction & Enrichment Pipeline | Story 2.1.1 | Single-pass vs. 2-pass vision + web/ISBN grounding, spine color normalization, human diff UX |
 | Library Search & Retrieval Strategy | Story 3.1.1 | Firestore vector embeddings vs. cached structured catalog matching for ~250 bilingual books |
 | Gemini Live Voice Orchestration & Session Proxy | Story 3.2.1 | **`gemini-3.8-live` (Vertex AI `us-central1`, omit `thinkingLevel`) vs. `gemini-live-1` (check Vertex AI rollout vs. Developer API + implicit caching)**; Google ADK `LiveRequestQueue` vs. lightweight FastAPI WebSocket bridge on Cloud Run |

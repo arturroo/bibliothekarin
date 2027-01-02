@@ -3,12 +3,12 @@ author: Artur Fejklowicz
 copyright: "Copyright (c) 2026 Artur Fejklowicz"
 license: Apache-2.0
 created_at: 2026-12-30
-updated_at: 2027-01-01
+updated_at: 2027-01-02
 ---
 
 # Backlog — Minecraft Bibliothekarin ("Lydia")
 
-Active stories ordered by delivery sequence. Each story is sized for an **isolated SDD session** under `tasks/s<epic>-<feature>-<story>-<slug>/` (`BRD.md` → `ADR.md` → `PRD.md` → **Spec Goldfish Review** → Implementation → **`/code-review-loop`** → PR).
+Active stories ordered by delivery sequence. Each story is sized for an **isolated SDD session** under `specs/s<epic>-<feature>-<story>-<slug>/` (`BRD.md` → `ADR.md` → `PRD.md` → **Spec Goldfish Review** → Implementation → **`/code-review-loop`** → PR).
 
 Parent architecture: [docs/ADR-000-system-architecture.md](docs/ADR-000-system-architecture.md) | Roadmap: [ROADMAP.md](ROADMAP.md)
 
@@ -18,12 +18,12 @@ Parent architecture: [docs/ADR-000-system-architecture.md](docs/ADR-000-system-a
 
 ### Feature 1.1: GCP Project Bootstrap, GCS Remote State & GitHub Actions WIF Pipeline
 
-1. [ ] **[PRIO 1] Story 1.1.1: Git Clean-Slate Commit, `.gitignore`, Python `3.13.18` Baseline & Pre-Commit Quality Gates**
+1. [✓] **[PRIO 1] Story 1.1.1: Git Clean-Slate Commit, `.gitignore`, Python `3.13.18` Baseline & Pre-Commit Quality Gates** *(created_at: `2026-12-30`, completed_at: `2027-01-02`)*
    - **Goal:** Commit the removal of legacy 10xdevs/Astro files, establish `.gitignore`, `.python-version` (`3.13.18`), root `pyproject.toml` (`uv`), and baseline GitHub Actions PR workflow (Ruff, Mypy, Pytest, Gitleaks, Bandit, Semgrep, Trivy).
-   - **Deliverables:** Clean `master` baseline, working PR CI pipeline, zero static credentials.
+   - **Deliverables:** Clean `main` baseline, working PR CI pipeline, zero static credentials, Apache-2.0 `LICENSE`, `media/public/` & gitignored `media/private/`.
 
 2. [ ] **[PRIO 1] Story 1.1.2: Terraform `~> 7.0` Bootstrap, GCS Remote State & GitHub Actions WIF Authentication**
-   - **Goal:** Configure `terraform/` (`backend.tf`, `main.tf`, `variables.tf`, `outputs.tf`) targeting `af-bibliothekarin` (or chosen GCP project), wire **Workload Identity Federation (WIF)** from this GitHub repo to the central Terraform SA / project deployer SA, and run automated `terraform plan` on PRs and `terraform apply` on merge — completely eliminating WSL JSON keys.
+   - **Goal:** Configure `terraform/` (`backend.tf`, `providers.tf`, `main.tf`, `variables.tf`, `terraform.tfvars`, `outputs.tf`) targeting **`bibliothekarin` (`272209271457`)**, wire **Workload Identity Federation (WIF)** from this GitHub repo to dual RO/RW SAs (`sa-gha-tf-plan` / `sa-gha-tf-apply`), and run automated `terraform plan` on PRs and `terraform apply` on merge to `main` — using 100% short-lived OIDC tokens with zero static SA JSON keys.
    - **Deliverables:** Green GHA Terraform WIF run, enabled core GCP APIs (Vertex AI, Cloud Run, Firestore, BigQuery, Secret Manager, Artifact Registry), zero SA JSON keys.
 
 ### Feature 1.2: Financial Circuit Breakers & Observability Baseline
@@ -75,7 +75,7 @@ Parent architecture: [docs/ADR-000-system-architecture.md](docs/ADR-000-system-a
 ### Feature 3.2: Vertex AI Gemini Live Voice Service (Cloud Run)
 
 9. [ ] **[PRIO 1] Story 3.2.1: Gemini Live Bidirectional Voice Relay on Cloud Run (Laptop Mic E2E)**
-   - **Goal:** Re-check and decide in the Story ADR between **`gemini-3.8-live`** (Vertex AI `us-central1`; omit `thinkingLevel`, 30 voices, no implicit caching) and **`gemini-live-1`** (GA on AI Studio; `thinking_level`, WebRTC, 2,000+ voices, implicit caching — verify Vertex AI rollout status; exclude `gemini-live-duplex-1` & `gemini-4-live`), referencing [docs/gemini-live-api-models-20270101.md](docs/gemini-live-api-models-20270101.md). Deploy a stateless Cloud Run WebSocket voice agent (Google ADK streaming or FastAPI relay) wired to Story 3.1.1 tools, and test full live German/Polish voice conversations + barge-in from a laptop mic & speaker.
+   - **Goal:** Re-check and decide in the Story ADR between **`gemini-3.8-live`** (Vertex AI `us-central1`; omit `thinkingLevel`, 30 voices, no implicit caching) and **`gemini-live-1`** (GA on AI Studio; `thinking_level`, WebRTC, 2,000+ voices, implicit caching — verify Vertex AI rollout status; exclude `gemini-live-duplex-1` & `gemini-4-live`), referencing [docs/gemini-live-api-models-20270101.md](docs/gemini-live-api-models-20270101.md). Deploy a stateless Cloud Run WebSocket voice agent (Google ADK streaming or FastAPI relay) wired to Story 3.1.1 tools (building/pushing container images in GitHub Actions CI and passing the immutable image digest to Terraform — never via Terraform `local-exec`), and test full live German/Polish voice conversations + barge-in from a laptop mic & speaker.
    - **Deliverables:** Story ADR (`gemini-3.8-live` vs. `gemini-live-1` + `us-central1` vs. EU residency), deployed private Cloud Run service (`cr-lydia-agent`), local Python voice test client, measured end-to-end latency (`<= 5s`).
 
 ### Feature 3.3: Cost Guardrails & Anonymized Telemetry
