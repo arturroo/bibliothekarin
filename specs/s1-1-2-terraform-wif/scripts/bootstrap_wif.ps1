@@ -317,6 +317,42 @@ Next step: Re-run bootstrap_wif.ps1 with the matching -ProjectNumber.
         "--public-access-prevention"
     ) -ActionDescription "Enforce versioning, UBLA, and PAP on gs://$StateBucket" | Out-Null
 
+    $stateUri = "gs://$StateBucket/$StatePrefix/default.tfstate"
+    $stateCheck = Invoke-External -FilePath "gcloud" -Arguments @(
+        "storage", "objects", "describe", $stateUri,
+        "--project=$ProjectId",
+        "--format=value(name)"
+    ) -AllowFailure
+
+    if ($stateCheck.ExitCode -ne 0) {
+        if ($stateCheck.Output -match "not found|404|NOT_FOUND|No URLs matched|matched no objects") {
+            Write-Host "Seeding initial empty Terraform v4 state at $stateUri (keeps RO plan SA strictly read-only) ..."
+            $emptyStateJson = @{
+                version           = 4
+                terraform_version = "1.14.3"
+                serial            = 0
+                lineage           = [System.Guid]::NewGuid().ToString()
+                outputs           = @{}
+                resources         = @()
+                check_results     = $null
+            } | ConvertTo-Json -Depth 4
+            $emptyStateFile = Write-TempUtf8NoBom -Content $emptyStateJson -Extension ".tfstate"
+
+            Invoke-External -FilePath "gcloud" -Arguments @(
+                "storage", "cp", $emptyStateFile, $stateUri,
+                "--project=$ProjectId",
+                "--content-type=application/json"
+            ) -ActionDescription "Seed initial empty Terraform v4 state at $stateUri" `
+              -ErrorHint "Ensure your active gcloud identity holds roles/storage.objectUser or roles/owner on '$ProjectId'." | Out-Null
+        }
+        else {
+            throw "ACTIONABLE ERROR: Failed to inspect Terraform state object $stateUri. Output: $($stateCheck.Output)."
+        }
+    }
+    else {
+        Write-Host "Terraform state $stateUri already exists (skipping seed)."
+    }
+
     Write-Host "=== 3. Ensure Project-Local WIF Pool ($WifPoolId) ==="
     $poolStateCheck = Invoke-External -FilePath "gcloud" -Arguments @(
         "iam", "workload-identity-pools", "describe", $WifPoolId,
