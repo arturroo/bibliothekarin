@@ -73,6 +73,8 @@ jobs:
       GCP_WIF_PROVIDER: ${{ secrets.GCP_WIF_PROVIDER }}
       GCP_TERRAFORM_SA_PLAN: ${{ secrets.GCP_TERRAFORM_SA_PLAN }}
       TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
+      TF_VAR_billing_account_id: ${{ secrets.GCP_BILLING_ACCOUNT_ID }}
+      TF_VAR_billing_alert_email: ${{ secrets.GCP_BILLING_ALERT_EMAIL }}
       TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
       TF_STATE_PREFIX: ${{ secrets.TF_STATE_PREFIX }}
     steps:
@@ -87,10 +89,12 @@ jobs:
           check_secret GCP_WIF_PROVIDER GCP_WIF_PROVIDER
           check_secret GCP_TERRAFORM_SA_PLAN GCP_TERRAFORM_SA_PLAN
           check_secret TF_VAR_project_id GCP_PROJECT_ID
+          check_secret TF_VAR_billing_account_id GCP_BILLING_ACCOUNT_ID
+          check_secret TF_VAR_billing_alert_email GCP_BILLING_ALERT_EMAIL
           check_secret TF_STATE_BUCKET TF_STATE_BUCKET
           check_secret TF_STATE_PREFIX TF_STATE_PREFIX
           if [ -n "$missing" ]; then
-            echo "::error::Missing required GitHub Actions secrets for Terraform plan:${missing}. Inspect Settings -> Secrets and variables -> Actions, and run specs/s1-1-2-terraform-wif/scripts/bootstrap_wif.ps1 to populate them."
+            echo "::error::Missing required GitHub Actions secrets for Terraform plan:${missing}. Add them under Settings -> Secrets and variables -> Actions (see specs/s1-2-1-billing-budgets/PRD.md for billing secrets and specs/s1-1-2-terraform-wif/scripts/bootstrap_wif.ps1 for WIF secrets)."
             exit 1
           fi
 
@@ -151,7 +155,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then
-            echo "::error::Terraform plan failed with exit code ${rc}. Check WIF trust bindings, RO SA IAM roles (roles/viewer, roles/iam.securityReviewer, roles/storage.objectViewer), and enabled APIs on the target GCP project."
+            echo "::error::Terraform plan failed with exit code ${rc}. Check WIF trust bindings, RO SA project roles (roles/viewer, roles/iam.securityReviewer, roles/serviceusage.serviceUsageConsumer, roles/storage.objectViewer), billing account role (roles/billing.viewer), and enabled APIs (including billingbudgets.googleapis.com)."
             exit "$rc"
           fi
 
@@ -171,6 +175,8 @@ jobs:
       GCP_WIF_PROVIDER: ${{ secrets.GCP_WIF_PROVIDER }}
       GCP_TERRAFORM_SA_APPLY: ${{ secrets.GCP_TERRAFORM_SA_APPLY }}
       TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
+      TF_VAR_billing_account_id: ${{ secrets.GCP_BILLING_ACCOUNT_ID }}
+      TF_VAR_billing_alert_email: ${{ secrets.GCP_BILLING_ALERT_EMAIL }}
       TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
       TF_STATE_PREFIX: ${{ secrets.TF_STATE_PREFIX }}
     steps:
@@ -185,10 +191,12 @@ jobs:
           check_secret GCP_WIF_PROVIDER GCP_WIF_PROVIDER
           check_secret GCP_TERRAFORM_SA_APPLY GCP_TERRAFORM_SA_APPLY
           check_secret TF_VAR_project_id GCP_PROJECT_ID
+          check_secret TF_VAR_billing_account_id GCP_BILLING_ACCOUNT_ID
+          check_secret TF_VAR_billing_alert_email GCP_BILLING_ALERT_EMAIL
           check_secret TF_STATE_BUCKET TF_STATE_BUCKET
           check_secret TF_STATE_PREFIX TF_STATE_PREFIX
           if [ -n "$missing" ]; then
-            echo "::error::Missing required GitHub Actions secrets for Terraform apply:${missing}. Inspect Settings -> Secrets and variables -> Actions, and run specs/s1-1-2-terraform-wif/scripts/bootstrap_wif.ps1 to populate them."
+            echo "::error::Missing required GitHub Actions secrets for Terraform apply:${missing}. Add them under Settings -> Secrets and variables -> Actions (see specs/s1-2-1-billing-budgets/PRD.md for billing secrets and specs/s1-1-2-terraform-wif/scripts/bootstrap_wif.ps1 for WIF secrets)."
             exit 1
           fi
 
@@ -221,7 +229,7 @@ jobs:
       - name: Run Serialized Terraform Apply
         run: |
           if ! terraform -chdir=terraform apply -auto-approve -input=false -no-color; then
-            echo "::error::Terraform apply failed. Inspect the diagnostics above for (a) stale GCS state lock (unlock only after confirming no active apply), (b) WIF refs/heads/main:gcp-apply claim mismatch, or (c) missing IAM role on the RW apply SA."
+            echo "::error::Terraform apply failed. Inspect the diagnostics above for (a) stale GCS state lock (unlock only after confirming no active apply), (b) WIF refs/heads/main:gcp-apply claim mismatch, (c) missing project IAM roles (roles/monitoring.notificationChannelEditor, roles/serviceusage.serviceUsageAdmin), or (d) missing billing account role (roles/billing.costsManager)."
             exit 1
           fi
 

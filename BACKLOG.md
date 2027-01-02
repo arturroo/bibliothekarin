@@ -22,15 +22,16 @@ Parent architecture: [docs/ADR-000-system-architecture.md](docs/ADR-000-system-a
    - **Goal:** Commit the removal of legacy 10xdevs/Astro files, establish `.gitignore`, `.python-version` (`3.13.18`), root `pyproject.toml` (`uv`), and baseline GitHub Actions PR workflow (Ruff, Mypy, Pytest, Gitleaks, Bandit, Semgrep, Trivy).
    - **Deliverables:** Clean `main` baseline, working PR CI pipeline, zero static credentials, Apache-2.0 `LICENSE`, `media/public/` & gitignored `media/private/`.
 
-2. [ ] **[PRIO 1] Story 1.1.2: Terraform `~> 7.0` Bootstrap, GCS Remote State & GitHub Actions WIF Authentication**
+2. [✓] **[PRIO 1] Story 1.1.2: Terraform `~> 7.0` Bootstrap, GCS Remote State & GitHub Actions WIF Authentication** *(created_at: `2027-01-02`, completed_at: `2027-01-02`)*
    - **Goal:** Configure `terraform/` (`backend.tf`, `providers.tf`, `main.tf`, `variables.tf`, `terraform.tfvars`, `outputs.tf`) targeting **`bibliothekarin` (`272209271457`)**, wire **Workload Identity Federation (WIF)** from this GitHub repo to dual RO/RW SAs (`sa-gha-tf-plan` / `sa-gha-tf-apply`), and run automated `terraform plan` on PRs and `terraform apply` on merge to `main` — using 100% short-lived OIDC tokens with zero static SA JSON keys.
    - **Deliverables:** Green GHA Terraform WIF run, enabled core GCP APIs (Vertex AI, Cloud Run, Firestore, BigQuery, Secret Manager, Artifact Registry), zero SA JSON keys.
 
 ### Feature 1.2: Financial Circuit Breakers & Observability Baseline
 
 3. [ ] **[PRIO 2] Story 1.2.1: Terraform GCP Billing Budget Alerts (`CHF 5 / 15 / 25`) & Core Monitoring**
-   - **Goal:** Provision IaC-managed monthly billing budget alerts and basic Cloud Run `5xx`/latency alerting before deploying any Gemini Live or Vision workloads.
-   - **Deliverables:** Active budget notifications protecting against Live API cost spikes.
+   - **Goal:** Provision IaC-managed monthly billing budget alerts (`CHF 5 / 15 / 25` actual + `CHF 25` forecasted) and a dedicated email Cloud Monitoring notification channel before deploying any Gemini Live or Vision workloads.
+   - **Scope Note:** Cloud Run `5xx`/latency alerting policies are intentionally deferred until `cr-lydia-agent` is deployed in Story 3.2.1 (avoiding empty/no-op policies before the service exists).
+   - **Deliverables:** Active budget notifications (`billingbudgets.googleapis.com`, `TF_VAR_` secrets in GitHub Actions) protecting against Live API cost spikes.
 
 ---
 
@@ -76,7 +77,7 @@ Parent architecture: [docs/ADR-000-system-architecture.md](docs/ADR-000-system-a
 
 9. [ ] **[PRIO 1] Story 3.2.1: Gemini Live Bidirectional Voice Relay on Cloud Run (Laptop Mic E2E)**
    - **Goal:** Re-check and decide in the Story ADR between **`gemini-3.8-live`** (Vertex AI `us-central1`; omit `thinkingLevel`, 30 voices, no implicit caching) and **`gemini-live-1`** (GA on AI Studio; `thinking_level`, WebRTC, 2,000+ voices, implicit caching — verify Vertex AI rollout status; exclude `gemini-live-duplex-1` & `gemini-4-live`), referencing [docs/gemini-live-api-models-20270101.md](docs/gemini-live-api-models-20270101.md). Deploy a stateless Cloud Run WebSocket voice agent (Google ADK streaming or FastAPI relay) wired to Story 3.1.1 tools (building/pushing container images in GitHub Actions CI and passing the immutable image digest to Terraform — never via Terraform `local-exec`), and test full live German/Polish voice conversations + barge-in from a laptop mic & speaker.
-   - **Deliverables:** Story ADR (`gemini-3.8-live` vs. `gemini-live-1` + `us-central1` vs. EU residency), deployed private Cloud Run service (`cr-lydia-agent`), local Python voice test client, measured end-to-end latency (`<= 5s`).
+   - **Deliverables:** Story ADR (`gemini-3.8-live` vs. `gemini-live-1` + `us-central1` vs. EU residency), deployed private Cloud Run service (`cr-lydia-agent`), Cloud Run `5xx`/latency alerting policies (reusing Story 1.2.1's monitoring notification channel), local Python voice test client, measured end-to-end latency (`<= 5s`).
 
 ### Feature 3.3: Cost Guardrails & Anonymized Telemetry
 

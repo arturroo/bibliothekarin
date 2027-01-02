@@ -13,3 +13,13 @@ provider "google" {
   project = var.project_id
   region  = var.region
 }
+
+# Dedicated aliased provider for Cloud Billing Budgets API so quota/billing checks
+# always resolve against the target project under both WIF SAs and local user ADCs.
+provider "google" {
+  alias                 = "billing"
+  project               = var.project_id
+  region                = var.region
+  user_project_override = true
+  billing_project       = var.project_id
+}
